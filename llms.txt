@@ -1,7 +1,7 @@
 # go-gpu-pod-guard
 
-> Rents a GPU for one command under a spending limit and always deletes it, even after a crash Go module `github.com/Trysac/u1609-go-gpu-pod-guard`, package `gogpupodguard`, MIT licensed,
-> Go >= 1.23, standard library only.
+> Rents a GPU for one command under a spending limit and deletes it afterwards, with recovery after a crash Go module `github.com/Trysac/u1609-go-gpu-pod-guard`, package `gogpupodguard`, MIT licensed,
+> Go >= 1.24, standard library only.
 
 ## Docs
 
