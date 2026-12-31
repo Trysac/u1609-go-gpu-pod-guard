@@ -23,7 +23,7 @@ is available) with statement coverage >= 80 % of the library, documentation mani
 |---|---|
 | `*.go` (root) | The library, package `gogpupodguard`. Public API is every exported identifier. |
 | `doc.go` | Package documentation shown on pkg.go.dev. |
-| `*_test.go` (root) | Table-driven tests and runnable `Example` functions, in package `gogpupodguard_test`. |
+| `*_test.go` (root) | Table-driven tests, in package `gogpupodguard_test`. |
 | `internal/` | Optional private packages; not importable by callers. |
 | `cmd/` | Optional command-line entry points, one directory per binary. |
 | `testdata/` | Optional fixtures and golden files used by tests. |
@@ -35,7 +35,7 @@ is available) with statement coverage >= 80 % of the library, documentation mani
 
 ## Conventions
 
-- Go >= 1.23 (the `go` directive in `go.mod`), formatted with `gofmt`, clean under `go vet`.
+- Go >= 1.24 (the `go` directive in `go.mod`), formatted with `gofmt`, clean under `go vet`.
 - Standard library only unless an ADR in `docs/decisions/` justifies a dependency.
 - Every exported identifier has a doc comment; errors are returned, never panicked, and sentinel
   errors are exported so callers can use `errors.Is`.

@@ -1,34 +1,29 @@
 # Testing
 
+## Strategy
+
+The tests are Go tests in the root package; the CLI exit-code test builds and runs the `cmd/podguard` executable as a subprocess. The named tests that exist are:
+
+- `TestForeignPodsAreNeverTouched` — creates own and foreign pods, runs `Recover`, and asserts that only own pods are deleted and foreign pods are untouched.
+- `TestCrashAtEveryStepIsRecovered` — uses `Simulated.Fail` to inject a crash at every provider step, then asserts that `Recover` leaves zero own pods and every foreign pod untouched.
+- `TestLostCreateAnswerIsRecovered` — simulates a lost answer to `Create`, then `Recover` finds the pod by its `intent` tag name and deletes it.
+- `TestRunPodRecordedAnswers` — exercises the `RunPod` adapter against hand-written recorded HTTP answers on `127.0.0.1`; no account data and no real rental.
+- `TestExitCodes` — builds and runs the CLI binary and asserts the command's own exit code, `3` for a limit, and `4` for a delete failure with the pod id on standard error.
+- `TestProcessRunRentsWaitsAndDeletes` — runs the built program against an HTTP server on `127.0.0.1` that keeps a list of pods, and checks that every entry is in the journal on disk before the request it announces arrives.
+- `TestProcessRecoverAfterKill` — kills the program while its command runs, then `podguard recover` deletes the pod it left and no other.
+- `TestProcessRecoverNeedsItsJournal` — `podguard recover` with a journal that does not exist fails and creates nothing.
+- `TestRedirectedDeleteIsNotADeletion` — a `DELETE` answered with a redirect is an error and the redirect is not followed.
+- `TestCLIProcessSignalDeletesPod` — `SIGINT`, `SIGTERM` and `SIGHUP` each end with the pod deleted (skipped on Windows, which cannot send them to a child process).
+- `TestProviderVersionsOverTheirBoundary` — one rental through the `Provider` interface with `Simulated` and with `RunPod` over HTTP.
+- `TestKeyNeverAppearsInOutput` — runs the program with `RUNPOD_API_KEY` set and asserts that the key never appears in the journal or in its output, also when the server repeats it in an error.
+
+The tests also cover a delete error with retry and stop by spending. No test rents anything, contacts a remote service, uses a GPU or uses a real model.
+
 ## Running
 
 ```sh
-go test -cover .          # tests with coverage summary
-go run ./scripts/check    # every gate, as CI and the factory run it
+go test -cover .
+go run ./scripts/check
 ```
 
-## Policy
-
-- Statement coverage of the library (every package except `scripts/`) must stay at or above 80 %;
-  the gate fails below it.
-- Tests live in package `gogpupodguard_test` and exercise the public API only. They assert every
-  observable effect: return values, returned errors (`errors.Is`) and their messages.
-- Prefer table-driven tests with `t.Run` subtests; document usage with runnable `Example`
-  functions, which `go test` verifies through their `// Output:` comments.
-- The race detector runs whenever cgo and a C compiler are available (always in Linux CI); the
-  gate prints why when it has to run without it.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance on small
-  fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Start the file with `//go:build conformance`; `scripts/check` adds `-tags=conformance` only in CI
-  (unless `FABRICA_CI=1`). The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are installed
-  by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tagged tests skip cleanly when their tool is missing.
-
-## Layout
-
-`<file>_test.go` sits next to the file it tests. Fixtures and golden files go in `testdata/`.
+The gate enforces at least 80% statement coverage, `gofmt`, `go vet`, and secret scanning.

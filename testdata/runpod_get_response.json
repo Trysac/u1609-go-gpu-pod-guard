@@ -1,0 +1,1 @@
+{"id":"pod-1","name":"test-pod","costPerHr":1.5,"desiredStatus":"RUNNING","publicIp":"100.65.0.119","portMappings":{"22":10341}}
